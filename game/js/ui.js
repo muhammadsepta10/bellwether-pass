@@ -43,7 +43,16 @@ function updatePreview(G) {
   if (!u || S.over || G.screen !== 'battle') return;
   ov.cur = UI.hover || B.cursor;
   if (u.side !== 'w') return;
-  var pos = a && a.from ? a.from : (h && B.moves && B.moves[h.x + ',' + h.y] && !R.unitAt(S, h.x, h.y) && !a ? h : { x: u.x, y: u.y });
+  // Hovering a raider shows its threat: every tile it could walk to and then strike.
+  var hu = h && R.unitAt(S, h.x, h.y);
+  if (hu && hu.side === 'e' && !a && !R.inRange(S, u, u.x, u.y, hu.x, hu.y)) {
+    ov.threat = {};
+    R.moves(S, hu).forEach(function (n) { R.attackTiles(S, hu, n.x, n.y).forEach(function (t) { ov.threat[t.x + ',' + t.y] = 1; }); });
+  }
+  // Bells this Warden could ring from where it stands get a floating RING tag.
+  ov.ringTag = {};
+  if (!S.tp.acted) R.ringable(S, u).forEach(function (i) { ov.ringTag[S.bells[i].x + ',' + S.bells[i].y] = 1; });
+  var pos =a && a.from ? a.from : (h && B.moves && B.moves[h.x + ',' + h.y] && !R.unitAt(S, h.x, h.y) && !a ? h : { x: u.x, y: u.y });
   if (B.moves && !a && S.tp.moved === false) { ov.move = {}; Object.keys(B.moves).forEach(function (k) { ov.move[k] = 1; }); }
   var rangeKind = B.mode === 'special' ? 'spec' : 'atk';
   if (B.mode !== 'special') { ov.atk = {}; R.attackTiles(S, u, pos.x, pos.y).forEach(function (t) { ov.atk[t.x + ',' + t.y] = 1; }); }

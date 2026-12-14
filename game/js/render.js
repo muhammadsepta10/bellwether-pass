@@ -182,6 +182,11 @@ function drawDecor(c, S, x, y) {
 }
 function drawBell(c, p, b) {
   var ready = b.cd === 0, pul = 0.5 + 0.5 * Math.sin(V.clock * 4), sw = V.ringSwing || 0;
+  if (V.ov.ringTag && V.ov.ringTag[b.x + ',' + b.y]) {
+    var ty = p.y - 104 + Math.sin(V.clock * 6) * 4;
+    fillPoly(c, [[p.x - 38, ty - 15], [p.x + 38, ty - 15], [p.x + 38, ty + 15], [p.x + 8, ty + 15], [p.x, ty + 25], [p.x - 8, ty + 15], [p.x - 38, ty + 15]], '#c98a35', OUT, 3);
+    drawText(c, 'RING', p.x, ty, 22, '#fff8e0');
+  }
   fillEllipse(c, p.x, p.y + 4, 24, 11, 'rgba(0,0,0,.35)');
   fillEllipse(c, p.x, p.y, 20, 9, '#8d8f99', OUT, 2);
   c.fillStyle = '#5d4630'; c.fillRect(p.x - 22, p.y - 62, 6, 62); c.fillRect(p.x + 16, p.y - 62, 6, 62); c.fillRect(p.x - 26, p.y - 68, 52, 9);
@@ -206,7 +211,8 @@ function tintTile(c, p, col, a, line, inset) {
 }
 function drawOverlay(c, S, x, y) {
   var o = V.ov, k = x + ',' + y, p = V.at(S, x, y);
-  if (o.bellZone && o.bellZone[k]) tintTile(c, p, '#ffb733', 0.28, 'rgba(255,200,90,.85)', 6);
+  if (o.threat && o.threat[k]) tintTile(c, p, '#ff9a2a', 0.2, 'rgba(255,170,60,.85)', 5);
+  if (o.bellZone && o.bellZone[k])tintTile(c, p, '#ffb733', 0.28, 'rgba(255,200,90,.85)', 6);
   if (o.move && o.move[k]) tintTile(c, p, '#3d8bff', 0.3, '#8cc2ff');
   if (o.atk && o.atk[k]) tintTile(c, p, '#ff4048', 0.2, '#ff8d8d');
   if (o.spec && o.spec[k]) tintTile(c, p, '#5df0a0', 0.4, '#b6ffd9');

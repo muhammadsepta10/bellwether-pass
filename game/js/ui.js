@@ -20,6 +20,8 @@ function onKeyPress(G, e) {
   var k = e.key, S = G.S;
   if (G.screen !== 'battle') return false;
   if (k === 'm' || k === 'M') { BP.Audio.toggle(); return true; }
+  if (k === 'h' || k === 'H' || k === '?') { toggleHelp(G); return true; }
+  if (G.help) { if (k === 'Escape' || k === 'Enter' || k === ' ') toggleHelp(G); return true; }
   if (!UI.canInput(G)) return false;
   var B = UI.b, u = R.active(S), d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] }[k];
   if (d) { var nx = Math.max(0, Math.min(BP.W - 1, B.cursor.x + d[0])), ny = Math.max(0, Math.min(BP.H - 1, B.cursor.y + d[1])); B.cursor = { x: nx, y: ny }; UI.hover = null; UI.update(G); return true; }
@@ -94,7 +96,7 @@ function drawBattleScreen(c, G) {
   UI.hits = [];
   V.drawBackground(c); V.drawBoard(c, S); V.drawSnow(c);
   drawInitiative(c, S); drawBossBar(c, S); drawCorners(c, G); if (u) drawCard(c, G, u); drawForecast(c, G); drawLog(c, G); drawHints(c); drawBanner(c); drawToast(c);
-  if (S.over && !V.busy()) { /* result screen is shown by main.js */ }
+  if (G.help) drawHelp(c, G);
 }
 
 var R = BP.Rules, V = BP.View, UI = (BP.UI = {});
@@ -226,6 +228,7 @@ function drawCorners(c, G) {
   drawButton(c, 'end', 1392, 118, 196, 54, 'End turn', 'E', can, false);
   drawButton(c, 'undo', 1392, 178, 196, 54, 'Undo', 'Z', can && G.undo.length > 0, false);
   drawButton(c, 'mute', 1392, 238, 196, 54, BP.Audio.muted ? 'Sound off' : 'Sound on', 'M', true, false);
+  drawButton(c, 'help', 12, 358, 196, 54, 'How to play', 'H', true, false);
   // tile info
   var h = UI.hover || B.cursor, t = h && R.inb(h.x, h.y) ? R.terr(S, h.x, h.y) : null;
   if (t) {
@@ -255,6 +258,35 @@ function drawBossBar(c, S) {
   c.fillStyle = '#0b0f1e'; c.fillRect(x + 12, y + 32, w - 24, 22); c.fillStyle = '#9a5cf0'; c.fillRect(x + 14, y + 34, (w - 28) * r, 18);
   c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x + 14, y + 34, (w - 28) * r, 5); c.fillStyle = '#fff'; c.fillRect(x + 14 + (w - 28) / 2 - 1, y + 30, 3, 26);
   text(c, Math.ceil(d.hp) + ' / ' + b.max, x + w / 2, y + 44, 17, '#fff');
+}
+// The help sheet (H): terrain legend, the bell rule and what each Warden does. Any click or key closes it.
+function toggleHelp(G) {
+  G.help = !G.help;
+  G.blockInput = G.help;
+}
+function drawHelp(c, G) {
+  c.fillStyle = 'rgba(4,8,20,.86)'; c.fillRect(0, 0, 1600, 1000);
+  UI.hits = [{ x: 0, y: 0, w: 1600, h: 1000, id: 'help' }];
+  drawPanel(c, 130, 110, 1340, 800, null, GOLD);
+  text(c, 'HOW TO PLAY', 800, 152, 44, GOLD, 'center');
+  text(c, 'TERRAIN', 170, 214, 26, CYAN, 'left', false);
+  ['.', 's', 'p', 'r', 'i', 'L', 'e', 'c'].forEach(function (k, i) {
+    var T = BP.TERRAIN[k], y = 262 + i * 70;
+    poly(c, [[196, y - 22], [236, y - 2], [196, y + 18], [156 + 0, y - 2]], T.top, '#101826', 3);
+    text(c, T.name, 262, y - 12, 24, '#fff', 'left', false);
+    text(c, T.note, 262, y + 14, 17, '#c9d6ee', 'left', false);
+  });
+  text(c, 'BELLS', 830, 214, 26, CYAN, 'left', false);
+  drawParagraph(c, 'Stand next to a bell (the Bellmonk: within 2 tiles) and Ring it as your action. Every raider within 2 tiles is shoved 1 tile straight away. Rock, ice walls and other units hurt; a chasm ends the raider. Diagonal foes slide along their column. A rung bell rests 2 rounds. The Matriarch cannot be pushed.', 830, 250, 600, 21, '#f4efe3', 28);
+  text(c, 'THE WARDENS', 830, 460, 26, GOLD, 'left', false);
+  ['shield', 'halberd', 'scout', 'monk', 'ram'].forEach(function (k, i) {
+    var b = BP.UNITS[k], y = 486 + i * 66;
+    V.portrait(c, k, 830, y, 52, 'w', false);
+    text(c, b.name + ' (' + b.who + ')  ' + b.sp, 896, y + 14, 21, '#fff', 'left', false);
+    text(c, b.spText, 896, y + 40, 17, '#ffe9a8', 'left', false);
+  });
+  text(c, 'Order: units act by SPD. Space waits (act later, braced). Z undoes. Forecast damage is exact; only crits are rolled.', 800, 868, 20, '#9fb0d0', 'center', false);
+  text(c, 'Press H, Esc or click to close', 800, 894, 20, GOLD, 'center', false);
 }
 function drawHints(c) {
   c.fillStyle = 'rgba(8,12,26,.88)'; c.fillRect(0, 944, 1600, 56);
@@ -420,6 +452,7 @@ function pressButton(G, id) {
   else if (id === 'end') G.cmd(function () { S.tp.acted = true; });
   else if (id === 'undo') G.doUndo();
   else if (id === 'mute') BP.Audio.toggle();
+  else if (id === 'help') toggleHelp(G);
   else return false;
   return true;
 }

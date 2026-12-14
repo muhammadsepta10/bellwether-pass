@@ -32,9 +32,10 @@ function startBattle() {
   G.S = R.newBattle(c.idx, (c.seed * 101 + c.idx * 13 + c.tries * 7) | 0);
   V.disp = {}; V.fx = []; V.q = []; V.cur = null; V.sync(G.S);
   UI.logLines = []; UI.banner = null; UI.hover = null; UI.b.showBell = null;
-  G.undo = []; G.ai = null; G.pendingEnd = false; G.lastSide = null; G.endTimer = 0; G.key = '';
+  G.undo = []; G.ai = null; G.pendingEnd = false; G.lastSide = null; G.endTimer = 0; G.key = ''; G.help = false; G.blockInput = false;
   G.screen = 'battle';
   G.flush();
+  if (c.idx === 0 && c.tries === 0) UI.logLines.push('Tip: press H for the rules. Blue tiles are moves, red tiles are attacks.');
 }
 
 // A command from the player: snapshot for undo, run it, hand the events to the animator.
@@ -100,7 +101,7 @@ function playerSync() {
 function enemyTurn(dt) {
   var S = G.S, u = R.active(S);
   if (S.over || !u || u.side !== 'e') { G.ai = null; return; }
-  if (V.busy()) return;
+  if (V.busy() || G.help) return;
   var a = G.ai;
   if (!a) { G.ai = { id: u.id, plan: AI.plan(S, u), step: 0, wait: 0.5 }; G.undo = []; V.ov = {}; return; }
   a.wait -= dt;

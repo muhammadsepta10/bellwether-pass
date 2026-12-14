@@ -30,7 +30,7 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # the make.fun hand-in
 
 ## Controls
 
-Mouse: click blue tiles to move, click a foe (twice) to attack, click a bell to ring, right-click cancels. Keys: `WASD`/arrows cursor, `Enter` confirm, `Esc` cancel, `1` attack, `2` special, `3` or `R` ring bell, `Space` wait, `E` end turn, `Z` undo, `M` mute, `Tab` cycle foes.
+Mouse: click blue tiles to move, click a foe (twice) to attack, click a bell to ring, right-click cancels. Keys: `WASD`/arrows cursor, `Enter` confirm, `Esc` cancel, `1` attack, `2` special, `3` or `R` ring bell, `Space` wait, `E` end turn, `Z` undo, `M` mute, `Tab` cycle foes, `H` the in-game rules sheet.
 
 ## Layout
 

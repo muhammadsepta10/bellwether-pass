@@ -8,6 +8,7 @@ function runShot(G, name, q) {
   V.clock = 3.3; V.shake = 0;
   var fn = { cover: stageCover, enemy: stageEnemyTurn, victory: stageVictory }[name];
   if (fn) { fn(G); document.title = 'shot ready: ' + name; return; }
+  if (name === 'help') { stageCover(G); G.help = true; UI.draw(G.ctx, G); return; }
   // extra debug frames for development: title, map, brief
   G.screen = { title: 'title', map: 'map', brief: 'brief' }[name] || 'title'; UI.draw(G.ctx, G);
 }

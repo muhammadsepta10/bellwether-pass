@@ -42,7 +42,7 @@ BP.MAPS = [
     rows: ['rrss..s.ssrr', 'rs..pp...ssr', 's..p...sp..s', '..rr..ii.rr.', 'ce..s.....ec', 'c..p..s..p.c', '.p...s..p...', '...L....L...', '.p.........p'],
     bells: [[3, 4], [8, 4]],
     wardens: { shield: [6, 6], halberd: [4, 6], scout: [3, 7], monk: [5, 8], ram: [8, 7] },
-    enemies: [['gnawer', 3, 1], ['gnawer', 8, 1], ['gnawer', 6, 2], ['slinger', 4, 0], ['slinger', 7, 0], ['howler', 6, 1], ['wolf', 10, 2]],
+    enemies: [['gnawer', 3, 1], ['gnawer', 8, 1], ['gnawer', 6, 2], ['slinger', 4, 0], ['slinger', 7, 0], ['howler', 6, 1], ['wolf', 10, 2], ['brute', 5, 1]],
   },
   {
     name: 'Bell Ravine',

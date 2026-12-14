@@ -14,6 +14,7 @@ function updateGame(dt) {
   var S = G.S;
   if (G.screen !== 'battle' && G.screen !== 'result') { V.clock += dt; return; }
   V.update(S, dt);
+  followCamera(dt);
   if (G.screen === 'result') return;
   if (G.pendingEnd) { if (!V.busy()) { G.wait -= dt; if (G.wait <= 0) { G.pendingEnd = false; if (!S.over) { R.endTurn(S); G.flush(); } } } }
   else enemyTurn(dt);
@@ -123,9 +124,19 @@ function fitCanvas() {
   canvas.style.width = 1600 * k + 'px'; canvas.style.height = 1000 * k + 'px';
   canvas.style.left = (window.innerWidth - 1600 * k) / 2 + 'px'; canvas.style.top = (window.innerHeight - 1000 * k) / 2 + 'px';
 }
+// Camera: G.zoom (1 to 1.5, set by +/- or the mouse wheel) eases in and follows the active unit.
+function followCamera(dt) {
+  var cam = V.cam, z = G.zoom || 1, u = G.S && R.active(G.S), fx = 800, fy = 440;
+  if (z > 1 && u) { var p = V.unitPos(G.S, u); fx = p.x; fy = p.y - 40; }
+  var k = Math.min(1, dt * 6);
+  cam.z += (z - cam.z) * k; cam.fx += (fx - cam.fx) * k; cam.fy += (fy - cam.fy) * k;
+}
+function zoomBy(step) { G.zoom = Math.max(1, Math.min(1.5, Math.round(((G.zoom || 1) + step) * 100) / 100)); }
 function onGameKey(e) {
   BP.Audio.wake();
   var k = e.key, s = G.screen;
+  if (k === '+' || k === '=') { zoomBy(0.1); return; }
+  if (k === '-' || k === '_') { zoomBy(-0.1); return; }
   if (s === 'battle' && UI.onKey(G, e)) { e.preventDefault(); return; }
   if (k === 'm' || k === 'M') { BP.Audio.toggle(); return; }
   if (k === 'Enter' || k === ' ') {
@@ -144,6 +155,7 @@ function bootGame() {
   if (q.get('shot') && BP.Shots) { BP.Shots.run(G, q.get('shot'), q); return; }
   document.addEventListener('keydown', onGameKey);
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  canvas.addEventListener('wheel', function (e) { zoomBy(e.deltaY < 0 ? 0.1 : -0.1); e.preventDefault(); }, { passive: false });
   canvas.addEventListener('mousemove', function (e) { var p = toLogical(e); UI.onMove(G, p.x, p.y); });
   canvas.addEventListener('mousedown', function (e) { BP.Audio.wake(); var p = toLogical(e); UI.mouse = p; UI.onClick(G, p.x, p.y, e.button); e.preventDefault(); });
   if (q.get('map')) { G.camp.idx = Math.max(0, Math.min(2, parseInt(q.get('map'), 10) || 0)); G.screen = 'brief'; }

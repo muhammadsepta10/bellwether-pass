@@ -200,7 +200,7 @@ function forecastBlock(c, G, f, x, y, w) {
   text(c, f.title, x, y, 21, GOLD, 'left', false);
   if (f.kind === 'ring') {
     text(c, f.head, x, y + 36, 31, f.falls ? '#ff8a96' : '#fff', 'left', false);
-    f.lines.slice(0, 2).forEach(function (l, i) { text(c, l.s, x, y + 66 + i * 22, 19, l.c, 'left', false); });
+    f.lines.slice(0, 2).forEach(function (l, i) { text(c, l.s, x, y + 66 + i * 22, 21, l.c, 'left', false); });
     return;
   }
   text(c, f.head, x, y + 36, 40, f.kill ? '#ff8a96' : '#fff', 'left', false);
@@ -209,21 +209,21 @@ function forecastBlock(c, G, f, x, y, w) {
     var r1 = f.hp / f.max, r2 = f.after / f.max; c.fillStyle = '#7a2a3a'; c.fillRect(bx, y + 4, bw * r1, 18); c.fillStyle = '#4fd36a'; c.fillRect(bx, y + 4, bw * r2, 18);
     text(c, 'HP ' + f.hp + ' → ' + f.after, bx + bw / 2, y + 14, 17, '#fff');
   }
-  f.lines.slice(0, 2).forEach(function (l, i) { text(c, l.s, x, y + 66 + i * 22, 19, l.c, 'left', false); });
+  f.lines.slice(0, 2).forEach(function (l, i) { text(c, l.s, x, y + 66 + i * 22, 21, l.c, 'left', false); });
 }
 function drawForecast(c, G) {
   var X = 512, Y = 764, W = 480, H = 150;
   drawPanel(c, X, Y, W, H, null);
   var enemyTurn = G.S && R.active(G.S) && R.active(G.S).side === 'e';
   forecastBlock(c, G, UI.forecast || (enemyTurn ? UI.enemyForecast : null), X + 16, Y + 26, W - 32);
-  if (UI.bellLine) text(c, UI.bellLine.s, X + 16, Y + H - 14, 19, UI.bellLine.c, 'left', false);
+  if (UI.bellLine) text(c, UI.bellLine.s, X + 16, Y + H - 14, 21, UI.bellLine.c, 'left', false);
 }
 function drawLog(c, G) {
   var X = 1004, Y = 764, W = 584, H = 150;
   drawPanel(c, X, Y, W, H, 'COMBAT LOG');
   UI.logLines.slice(-4).forEach(function (l, i) {
     var col = /CRIT|plunges|crushed|down|slammed/.test(l) ? '#ffb3a8' : /mends|rings|tolls/.test(l) ? '#ffe08a' : '#e6ecf8';
-    c.save(); c.beginPath(); c.rect(X + 12, Y + 36 + i * 28, W - 24, 28); c.clip(); text(c, l, X + 16, Y + 50 + i * 28, 20, col, 'left', false); c.restore();
+    c.save(); c.beginPath(); c.rect(X + 12, Y + 36 + i * 28, W - 24, 28); c.clip(); text(c, l, X + 16, Y + 50 + i * 28, 22, col, 'left', false); c.restore();
   });
 }
 function drawCorners(c, G) {
@@ -294,7 +294,7 @@ function drawHelp(c, G) {
     text(c, b.name + ' (' + b.who + ')  ' + b.sp, 896, y + 14, 21, '#fff', 'left', false);
     text(c, b.spText, 896, y + 40, 17, '#ffe9a8', 'left', false);
   });
-  text(c, 'Order: units act by SPD. Space waits (act later, braced). Z undoes. Forecast damage is exact; only crits are rolled.', 800, 868, 20, '#9fb0d0', 'center', false);
+  text(c, 'Order: units act by SPD. Space waits (act later, braced). Z undoes. Wheel or +/- zooms. Damage is exact; only crits roll.', 800, 868, 20, '#9fb0d0', 'center', false);
   text(c, 'Press H, Esc or click to close', 800, 894, 20, GOLD, 'center', false);
 }
 function drawHints(c) {

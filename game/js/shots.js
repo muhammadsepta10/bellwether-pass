@@ -43,6 +43,7 @@ function stageCover(G) {
   UI.logLines = ['Round 2: Rime Matriarch calls a Gnawer from the snow.', 'Brute hits Halberdier for 9.', 'Ram Rider charges the Brute: 12, shoved 1.', 'The bell tolls! 2 raider(s) driven back.', 'Gnawer plunges into the chasm.'];
   UI.refresh(G); UI.hover = hv; UI.b.cursor = hv; UI.b.showBell = 2; UI.pinCard = sc; UI.update(G);
   UI.banner = null;
+  V.cam.z = 1.3; V.cam.fx = 700; V.cam.fy = 395;   // camera zoom on the fight
   UI.draw(G.ctx, G);
   drawCaptionBand(G.ctx, 'GRID · RANGES · TURN ORDER · BELLS PUSH FOES');
 }
@@ -67,6 +68,7 @@ function stageEnemyTurn(G) {
   runUntil(S, function () { return V.cur && V.cur.e.t === 'hit' && V.cur.t > 0.12; }, 5);
   UI.update(G); UI.pinCard = null;
   UI.showBanner('FROSTGNAW TURN', 'Raiders hunt the weak and avoid the bells', '#6fe6ff', 3); UI.banner.t0 = V.clock - 0.6;
+  V.cam.z = 1.25; V.cam.fx = 700; V.cam.fy = 400;
   UI.draw(G.ctx, G);
   drawCaptionBand(G.ctx, 'ENEMY AI · ICE · LEDGES · CHASMS · COMBAT LOG');
 }

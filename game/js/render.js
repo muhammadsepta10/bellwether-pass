@@ -4,6 +4,7 @@
 
 function drawBoard(c, S) {
   c.save();
+  c.translate(800, 440); c.scale(V.cam.z, V.cam.z); c.translate(-V.cam.fx, -V.cam.fy);   // camera zoom (1 = whole board)
   if (V.shake > 0.3) c.translate((Math.random() - 0.5) * V.shake, (Math.random() - 0.5) * V.shake);
   var s, x, y, ents = S.units.filter(function (u) { return V.dispOf(S, u).a > 0.01; });
   for (s = 0; s <= BP.W + BP.H - 2; s++) {
@@ -46,6 +47,7 @@ function queueEvents(events) {for (var i = 0; i < events.length; i++) V.q.push(e
 // Mouse to tile: sprites first (front to back), then tile tops.
 function pickTile(S, mx, my) {
   var best = null;
+  mx = (mx - 800) / V.cam.z + V.cam.fx; my = (my - 440) / V.cam.z + V.cam.fy;   // undo the camera zoom
   S.units.forEach(function (u) {
     if (u.dead) return;
     var p = V.unitPos(S, u), sc = (BP.UNITS[u.k].boss ? 1.5 : 1) * US;
@@ -108,6 +110,7 @@ V.fx = [];             // floating text, shockwaves, projectiles
 V.q = [];              // events waiting to be animated
 V.hook = null;         // called as each event starts (log, banners, sound)
 V.ov = {};             // overlays set by ui.js each frame
+V.cam = { z: 1, fx: 800, fy: 440 };   // camera: zoom factor and the board point kept at the screen centre
 
 // ---------- small drawing helpers ----------
 function fillPoly(c, pts, fill, stroke, lw) {

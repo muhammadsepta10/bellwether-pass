@@ -137,7 +137,11 @@ function drawText(c, s, x, y, size, color, align, stroke) {
 
 // ---------- projection ----------
 function tileToScreen(x, y, z) { return { x: OX + (x - y) * HW, y: OY + (x + y) * HH - (z || 0) * ZP }; }
-function tileHeight(S, x, y) { return ZH[R.code(S, Math.round(x), Math.round(y))] || 0; }
+// Height level of the tile under (x, y); points off the board (a push arrow aimed at the edge) read as flat.
+function tileHeight(S, x, y) {
+  var tx = Math.round(x), ty = Math.round(y);
+  return R.inb(tx, ty) ? ZH[R.code(S, tx, ty)] || 0 : 0;
+}
 function groundPoint(S, x, y) { return V.tile(x, y, V.height(S, x, y)); }
 function unitScreenPos(S, u) {var d = V.dispOf(S, u); return V.tile(d.x, d.y, d.z); }
 function displayOf(S, u) {

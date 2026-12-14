@@ -22,7 +22,7 @@ for (const s of shots) {
   for (const line of (r.stderr ?? '').split('\n')) if (/CONSOLE|Uncaught|SyntaxError/.test(line)) console.log('  page:', line.slice(0, 300));
   if (!existsSync(png)) { console.error('no screenshot for', s.name); process.exitCode = 1; continue; }
   const out = join(root, 'screenshots', s.name);
-  if (s.name.endsWith('.jpg')) { execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '56', png, '--out', out], { stdio: 'ignore' }); }
+  if (s.name.endsWith('.jpg')) { execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '52', png, '--out', out], { stdio: 'ignore' }); }
   else execFileSync('cp', [png, out]);
   console.log(s.name, statSync(out).size, 'bytes');
 }

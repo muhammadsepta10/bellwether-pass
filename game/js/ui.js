@@ -103,7 +103,7 @@ function drawScreen(c, G) {
 function drawBattleScreen(c, G) {
   var S = G.S, u = UI.pinCard || (UI.hover && R.unitAt(S, UI.hover.x, UI.hover.y)) || R.active(S);
   UI.hits = [];
-  V.drawBackground(c); V.drawBoard(c, S); V.drawSnow(c);
+  V.drawBackground(c); V.drawBoard(c, S); V.drawSnow(c); V.drawVignette(c);
   drawInitiative(c, S); drawBossBar(c, S); drawCorners(c, G); if (u) drawCard(c, G, u); drawForecast(c, G); drawLog(c, G); drawHints(c); drawBanner(c); drawToast(c);
   if (G.help) drawHelp(c, G);
 }

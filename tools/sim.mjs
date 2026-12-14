@@ -95,6 +95,8 @@ function play(map, seed, policy) {
 }
 
 let failed = false;
+const feats = { 'bell rung': /rings the bell/, 'fell in chasm': /plunges/, 'slammed': /slammed/, 'Matriarch summons': /calls a Gnawer/, 'ground frozen': /freezes the ground/, 'ice wall raised': /raises an ice wall/, 'howl rally': /howls/, 'mend': /mends/, 'guard': /guards/, 'crit': /CRIT/, 'sweep': /Sweep/, 'aimed shot': /Aimed shot/, 'charge': /Charge/ };
+const featCount = Object.fromEntries(Object.keys(feats).map((k) => [k, 0]));
 const policies = { smart: smartPlan, casual: casualPlan, dumb: dumbPlan, idle: idlePlan };
 for (let m = 0; m < 3; m++) {
   const line = [`${BP.MAPS[m].name}:`];
@@ -106,6 +108,7 @@ for (let m = 0; m < 3; m++) {
         const S = play(m, seed, pol);
         if (S.over === 'win') win++; else if (S.over === 'lose') lose++; else { stall++; if (stall < 3) console.log('  stall', name, 'map', m, 'seed', seed, 'round', S.round, S.units.filter(x => !x.dead).map(x => x.k + '@' + x.x + ',' + x.y).join(' ')); }
         rounds += S.round; lost += S.stats.lost;
+        for (const line of S.log) for (const [k, re] of Object.entries(feats)) if (re.test(line)) featCount[k]++;
       } catch (e) { crash++; if (crash < 3) console.error(e.stack); }
     }
     line.push(`${name} win ${(100 * win / SEEDS).toFixed(0)}% lose ${(100 * lose / SEEDS).toFixed(0)}% stall ${stall} crash ${crash} rounds ${(rounds / SEEDS).toFixed(1)} lost ${(lost / SEEDS).toFixed(1)}`);
@@ -118,6 +121,8 @@ for (let m = 0; m < 3; m++) {
   if (!anyWin || !anyLose) { failed = true; line.push('cannot be both won and lost'); }
   console.log(line.join('\n  '));
 }
+console.log('feature coverage over all battles:', JSON.stringify(featCount));
+for (const [k, n] of Object.entries(featCount)) if (n === 0) { failed = true; console.log('  never happened:', k); }
 if (VERBOSE) { const S = play(2, 3, smartPlan); console.log(S.log.join('\n')); }
 console.log(failed ? 'SIM: PROBLEMS FOUND' : 'SIM: ok');
 process.exitCode = failed ? 1 : 0;

@@ -394,10 +394,10 @@ function attackForecast(G, u, f, from, o, title) {
   return { kind: 'hit', title: title || (BP.UNITS[u.k].name + ' → ' + BP.UNITS[f.k].name), head: (c.kill ? 'ROUT ' : '') + c.dmg + ' dmg', hp: f.hp, max: f.max, after: c.after, kill: c.kill, lines: lines };
 }
 function ringForecast(G, bi) {
-  var plan = R.planRing(G.S, bi), falls = plan.filter(function (p) { return p.kind === 'fall'; }).length;
+  var rank = { fall: 0, bump: 1, move: 2 }, plan = R.planRing(G.S, bi).sort(function (a, b) { return rank[a.kind] - rank[b.kind]; }), falls = plan.filter(function (p) { return p.kind === 'fall'; }).length;
   var lines = plan.map(function (p) {
     var u = R.unit(G.S, p.id), nm = BP.UNITS[u.k].name;
-    return p.kind === 'fall' ? { s: nm + ' plunges into the chasm!', c: '#ff8a96' } : p.kind === 'bump' ? { s: nm + ' slams in: -' + p.n, c: '#ffb36a' } : { s: nm + ' driven back ' + p.path.length, c: '#ffe08a' };
+    return p.kind === 'fall' ? { s: nm + ' plunges into the chasm!', c: '#ff8a96' } : p.kind === 'bump' ? { s: nm + ' slams in: -' + p.n, c: '#ffb36a' } : { s: nm + ' is pushed ' + p.path.length + (p.path.length > 1 ? ' tiles' : ' tile'), c: '#ffe08a' };
   });
   return { kind: 'ring', title: 'RING BELL ' + 'ABC'[bi], head: plan.length ? plan.length + ' raiders pushed' + (falls ? ', ' + falls + ' fall!' : '') : 'No raider in reach', falls: falls, lines: lines };
 }

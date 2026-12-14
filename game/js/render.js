@@ -51,6 +51,11 @@ function pickTile(S, mx, my) {
     var p = V.unitPos(S, u), sc = (BP.UNITS[u.k].boss ? 1.5 : 1) * US;
     if (Math.abs(mx - p.x) < 20 * sc && my > p.y - 46 * sc && my < p.y + 10 && (!best || u.x + u.y > best.x + best.y)) best = u;
   });
+  // Bells stand tall: clicking the bronze bell itself must pick its tile, not the one behind it.
+  S.bells.forEach(function (b) {
+    var p = V.at(S, b.x, b.y);
+    if (Math.abs(mx - p.x) < 24 && my > p.y - 76 && my < p.y + 10 && (!best || b.x + b.y > best.x + best.y)) best = b;
+  });
   if (best) return { x: best.x, y: best.y };
   for (var s = BP.W + BP.H - 2; s >= 0; s--) for (var x = BP.W - 1; x >= 0; x--) {
     var y = s - x;

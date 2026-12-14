@@ -19,18 +19,18 @@ BP.TERRAIN = {
 
 // Unit kinds. rng = [min, max] attack distance (Manhattan). side w = Warden, e = Frostgnaw.
 BP.UNITS = {
-  shield: { name: 'Shieldbearer', who: 'Tamsin', side: 'w', hp: 30, atk: 8, def: 5, mov: 3, rng: [1, 1], spd: 4, c1: '#f0a82a', c2: '#a8641f', sp: 'Guard', spText: 'Guard an adjacent ally: they take 3 less damage until your next turn.' },
-  halberd: { name: 'Halberdier', who: 'Orrin', side: 'w', hp: 26, atk: 10, def: 3, mov: 4, rng: [1, 2], spd: 5, c1: '#f7c04a', c2: '#b87a2a', sp: 'Sweep', spText: 'Strike every foe next to you for 75% damage.' },
-  scout: { name: 'Crossbow Scout', who: 'Wren', side: 'w', hp: 18, atk: 10, def: 1, mov: 4, rng: [2, 4], spd: 7, c1: '#e8993a', c2: '#8e5a24', crit: 20, sp: 'Aimed Shot', spText: 'Deals +50% damage, but only if you did not move this turn.' },
-  monk: { name: 'Bellmonk', who: 'Brother Ulf', side: 'w', hp: 20, atk: 5, def: 2, mov: 4, rng: [1, 2], spd: 6, c1: '#ffd27a', c2: '#c0822f', sp: 'Mend', spText: 'Heal an ally within 2 tiles for 8 HP. Rings bells from 2 tiles away.' },
-  ram: { name: 'Ram Rider', who: 'Kestrel', side: 'w', hp: 28, atk: 9, def: 3, mov: 6, rng: [1, 1], spd: 8, c1: '#ff9f3a', c2: '#9b5a1e', sp: 'Charge', spText: 'Rush 2+ tiles in a line: +1 damage per tile and shove the foe back.' },
+  shield: { name: 'Shieldbearer', who: 'Tamsin', side: 'w', hp: 30, atk: 8, def: 5, mov: 3, rng: [1, 1], spd: 4, c1: '#f0a82a', c2: '#a8641f', sp: 'Guard', spText: 'Guard an adjacent ally: -3 damage taken for a round.' },
+  halberd: { name: 'Halberdier', who: 'Orrin', side: 'w', hp: 26, atk: 10, def: 3, mov: 4, rng: [1, 2], spd: 5, c1: '#f7c04a', c2: '#b87a2a', sp: 'Sweep', spText: 'Strike every adjacent foe for 75% damage.' },
+  scout: { name: 'Crossbow Scout', who: 'Wren', side: 'w', hp: 18, atk: 10, def: 1, mov: 4, rng: [2, 4], spd: 7, c1: '#e8993a', c2: '#8e5a24', crit: 20, sp: 'Aimed Shot', spText: 'Deals +50% damage if you did not move this turn.' },
+  monk: { name: 'Bellmonk', who: 'Brother Ulf', side: 'w', hp: 20, atk: 5, def: 2, mov: 4, rng: [1, 2], spd: 6, c1: '#ffd27a', c2: '#c0822f', sp: 'Mend', spText: 'Heal an ally within 2 for 8; rings bells from 2 away.' },
+  ram: { name: 'Ram Rider', who: 'Kestrel', side: 'w', hp: 28, atk: 9, def: 3, mov: 6, rng: [1, 1], spd: 8, c1: '#ff9f3a', c2: '#9b5a1e', sp: 'Charge', spText: 'Rush 2+ tiles in a line: +1 dmg per tile, shoves the foe.' },
   gnawer: { name: 'Gnawer', side: 'e', hp: 12, atk: 7, def: 1, mov: 4, rng: [1, 1], spd: 5, c1: '#4fd8ea', c2: '#2c6f93', sp: '', spText: 'A raider that bites whatever is closest.' },
   slinger: { name: 'Slinger', side: 'e', hp: 9, atk: 6, def: 0, mov: 4, rng: [2, 3], spd: 6, c1: '#7be8f5', c2: '#3b7fb0', sp: '', spText: 'Throws ice shards from behind its pack.' },
   howler: { name: 'Howler', side: 'e', hp: 11, atk: 4, def: 1, mov: 4, rng: [1, 1], spd: 4, c1: '#b58cf5', c2: '#5d3fb0', sp: 'Howl', spText: 'Rallies raiders within 3 tiles: +2 ATK for 2 rounds.' },
-  brute: { name: 'Brute', side: 'e', hp: 26, atk: 9, def: 3, mov: 3, rng: [1, 1], spd: 2, c1: '#8f6cf0', c2: '#4a2f9c', sp: 'Slam', spText: 'Every blow shoves the victim 1 tile. Cliffs are its friend.' },
-  icewright: { name: 'Icewright', side: 'e', hp: 10, atk: 5, def: 1, mov: 3, rng: [2, 3], spd: 3, c1: '#9ff3ff', c2: '#6a58d6', sp: 'Ice Wall', spText: 'Raises a wall of ice (3 rounds) on an empty tile within 4.' },
+  brute: { name: 'Brute', side: 'e', hp: 26, atk: 9, def: 3, mov: 3, rng: [1, 1], spd: 2, c1: '#8f6cf0', c2: '#4a2f9c', sp: 'Slam', spText: 'Every blow shoves the victim 1 tile.' },
+  icewright: { name: 'Icewright', side: 'e', hp: 10, atk: 5, def: 1, mov: 3, rng: [2, 3], spd: 3, c1: '#9ff3ff', c2: '#6a58d6', sp: 'Ice Wall', spText: 'Raises an ice wall for 3 rounds within 4 tiles.' },
   wolf: { name: 'Drift Wolf', side: 'e', hp: 11, atk: 7, def: 0, mov: 6, rng: [1, 1], spd: 9, c1: '#6fe3ff', c2: '#3c55b8', crit: 20, sp: '', spText: 'Flanks fast and hunts the weak.' },
-  boss: { name: 'Rime Matriarch', side: 'e', hp: 56, atk: 10, def: 3, mov: 3, rng: [1, 2], spd: 4, c1: '#c9a8ff', c2: '#6a3fc4', boss: true, sp: 'Rime', spText: 'Calls the pack, then freezes the summit. Cannot be pushed.' },
+  boss: { name: 'Rime Matriarch', side: 'e', hp: 56, atk: 10, def: 3, mov: 3, rng: [1, 2], spd: 4, c1: '#c9a8ff', c2: '#6a3fc4', boss: true, sp: 'Rime', spText: 'Calls her pack, then freezes the ground. Unshakable.' },
 };
 
 // The three battles. rows[y][x]; bells and unit starts are [x, y].

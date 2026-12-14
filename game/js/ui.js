@@ -228,7 +228,7 @@ function drawCorners(c, G) {
   drawButton(c, 'end', 1392, 118, 196, 54, 'End turn', 'E', can, false);
   drawButton(c, 'undo', 1392, 178, 196, 54, 'Undo', 'Z', can && G.undo.length > 0, false);
   drawButton(c, 'mute', 1392, 238, 196, 54, BP.Audio.muted ? 'Sound off' : 'Sound on', 'M', true, false);
-  drawButton(c, 'help', 12, 358, 196, 54, 'How to play', 'H', true, false);
+  drawButton(c, 'help', 12, 358, 196, 54, 'Rules', 'H', true, false);
   // tile info
   var h = UI.hover || B.cursor, t = h && R.inb(h.x, h.y) ? R.terr(S, h.x, h.y) : null;
   if (t) {

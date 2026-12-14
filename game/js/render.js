@@ -232,7 +232,13 @@ function drawBell(c, p, b) {
   fillEllipse(c, 0, 41, 17, 5, ready ? '#8e5a24' : '#4a5563', OUT, 2); fillEllipse(c, 0, 47, 4, 4, '#d8a24a', OUT, 1.5);
   c.restore();
   if (!ready) { fillEllipse(c, p.x + 24, p.y - 70, 15, 15, '#2a3342', '#9fb4c8', 3); drawText(c, String(b.cd), p.x + 24, p.y - 70, 22, '#fff'); }
-  else { fillEllipse(c, p.x, p.y + 2, 30 + pul * 4, 14 + pul * 2, null, 'rgba(255,205,90,' + (0.35 + 0.35 * pul) + ')', 3); }
+  else {
+    fillEllipse(c, p.x, p.y + 2, 30 + pul * 4, 14 + pul * 2, null, 'rgba(255,205,90,' + (0.35 + 0.35 * pul) + ')', 3);
+    for (var m = 0; m < 4; m++) {   // golden motes drifting up from a bell that is ready to ring
+      var ph = (V.clock * 0.7 + m / 4) % 1;
+      fillEllipse(c, p.x + Math.sin(ph * 9 + m * 2) * 16, p.y - 20 - ph * 64, 2.4, 2.4, 'rgba(255,225,130,' + (1 - ph) + ')');
+    }
+  }
 }
 
 // ---------- overlays (set by ui.js) ----------
@@ -411,8 +417,8 @@ function drawUnit(c, S, u) {
   c.save(); c.globalAlpha = d.a; c.translate(p.x + (d.ox || 0), p.y + (d.oy || 0));
   fillEllipse(c, 0, 2, 34 * big, 16 * big, 'rgba(0,0,0,.4)');
   fillEllipse(c, 0, 0, 31 * big, 14.5 * big, u.side === 'w' ? 'rgba(255,196,64,.30)' : 'rgba(80,220,255,.26)', ring, 4);
-  if (S.active === u.id && !S.over) fillEllipse(c, 0, 0, (37 + 3 * Math.sin(V.clock * 6)) * big, 17.5 * big, null, '#fff', 3);
-  c.translate(0, bob * (u.k === 'boss' ? 0.5 : 1)); c.scale(d.s * US, d.s * US);
+  if (S.active === u.id && !S.over) { halo(c, 0, -40, 58 * big, u.side === 'w' ? 'rgba(255,226,130,.38)' : 'rgba(130,235,255,.34)'); fillEllipse(c, 0, 0, (37 + 3 * Math.sin(V.clock * 6)) * big, 17.5 * big, null, '#fff', 3); }
+  c.translate(0, bob * (u.k === 'boss' ? 0.5 : 1)); c.scale(d.s * US, d.s * US * (1 + 0.022 * Math.sin(V.clock * 3 + u.id)));   // idle breathing
   if (d.fl > 0) { c.shadowColor = '#fff'; c.shadowBlur = 40 * Math.min(1, d.fl * 4); }
   SP[u.k](c, b.c1, b.c2);
   c.restore();
@@ -469,12 +475,40 @@ function drawPushArrows(c, S) {
 // ---------- effects ----------
 function addEffect(f) {f.t0 = V.clock; V.fx.push(f); return f; }
 function floatText(S, x, y, s, col, size, dy) {var p = V.at(S, x, y); V.addFx({ k: 'float', x: p.x, y: p.y - 70 - (dy || 0), s: s, col: col || '#fff', size: size || 34, dur: 1.2 }); }
+// ---------- particles: sparks, dust, shards and plus signs, flying on simple ballistic arcs ----------
+function spawnParts(x, y, n, o) {
+  for (var i = 0; i < n; i++) {
+    var a = Math.random() * 6.2832, sp = o.sp * (0.4 + Math.random() * 0.8);
+    V.addFx({ k: 'part', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * (o.flat ? 0.45 : 1) - (o.up || 0), g: o.g || 0, col: Array.isArray(o.col) ? o.col[i % o.col.length] : o.col, r: o.r || 4, shape: o.shape || 'dot', dur: o.dur * (0.6 + Math.random() * 0.7), delay: o.delay || 0 });
+  }
+}
+// A dust puff (snow flurry on snow and ice) at every tile a unit walks or slides through, timed to its footsteps.
+function dustAlong(S, pts, step) {
+  for (var i = 1; i < pts.length; i++) {
+    var code = R.code(S, pts[i].x, pts[i].y), g = V.at(S, pts[i].x, pts[i].y), cold = code === 's' || code === 'i';
+    spawnParts(g.x, g.y + 4, 4, { sp: 46, flat: true, col: cold ? '#f2f8ff' : '#c4b48a', r: 7, shape: 'puff', dur: 0.6, delay: (i - 0.4) * step });
+  }
+}
 function drawFx(c, S) {
-  V.fx = V.fx.filter(function (f) { return V.clock - f.t0 < f.dur; });
+  V.fx = V.fx.filter(function (f) { return V.clock - f.t0 < f.dur + (f.delay || 0); });
   V.fx.forEach(function (f) {
-    var k = (V.clock - f.t0) / f.dur;
+    var tt = V.clock - f.t0 - (f.delay || 0), k = tt / f.dur;
+    if (tt < 0) return;
     if (f.k === 'float') { var e = 1 - (1 - Math.min(1, k * 2.2)) * (1 - Math.min(1, k * 2.2)); c.globalAlpha = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1; drawText(c, f.s, f.x, f.y - 48 * e, f.size, f.col); c.globalAlpha = 1; }
-    else if (f.k === 'wave') {
+    else if (f.k === 'part') {
+      var px = f.x + f.vx * tt, py = f.y + f.vy * tt + 0.5 * f.g * tt * tt, al = Math.max(0, 1 - k);
+      c.globalAlpha = al; c.fillStyle = f.col;
+      if (f.shape === 'plus') { c.fillRect(px - f.r, py - f.r / 3, f.r * 2, f.r * 2 / 3); c.fillRect(px - f.r / 3, py - f.r, f.r * 2 / 3, f.r * 2); }
+      else if (f.shape === 'puff') { c.globalAlpha = 0.55 * al; c.beginPath(); c.arc(px, py, f.r * (1 + k * 1.6), 0, 6.3); c.fill(); }
+      else if (f.shape === 'shard') { c.save(); c.translate(px, py); c.rotate(tt * 7 + f.vx); c.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); c.restore(); }
+      else { c.beginPath(); c.arc(px, py, Math.max(0.5, f.r * (1 - k * 0.6)), 0, 6.3); c.fill(); }
+      c.globalAlpha = 1;
+    } else if (f.k === 'slash') {
+      c.globalAlpha = 1 - k; c.strokeStyle = f.col; c.lineWidth = 11 * (1 - k) + 2; c.lineCap = 'round';
+      c.beginPath(); c.arc(f.x, f.y, 36, f.a0 + k * 1.3, f.a0 + 1.7 + k * 1.3); c.stroke(); c.globalAlpha = 1;
+    } else if (f.k === 'flash') {
+      c.globalAlpha = (1 - k) * f.a; c.fillStyle = f.col; c.fillRect(-3000, -3000, 8000, 8000); c.globalAlpha = 1;
+    } else if (f.k === 'wave') {
       var r = 0.4 + k * 2.4; c.globalAlpha = (1 - k) * 0.9;
       var pts = [[f.x + r, f.y], [f.x, f.y + r], [f.x - r, f.y], [f.x, f.y - r]].map(function (q) { var p = V.tile(q[0], q[1], 0); return [p.x, p.y - 4]; });
       fillPoly(c, pts, 'rgba(255,200,80,' + (0.25 * (1 - k)) + ')', '#ffd86a', 10 * (1 - k) + 2); c.globalAlpha = 1;
@@ -502,6 +536,12 @@ function startEvent(S, e, cur) {
     if (e.t === 'push' && e.kind === 'bump' && d) cur.dir = e.dir;
   }
   if (e.t === 'move' && d && u && e.path.length > 1 && !e.fast || e.t === 'move' && u && e.fast) V.addFx({ k: 'trail', pts: [{ x: d.x, y: d.y }].concat(e.path), col: u.side === 'w' ? '#ffd86a' : '#7be8ff', dur: 2.4 });
+  if (e.t === 'move' && d && e.path.length) dustAlong(S, [{ x: d.x, y: d.y }].concat(e.path), e.fast ? 0.07 : 0.13);
+  if (e.t === 'push' && d && e.path.length) {
+    dustAlong(S, [{ x: d.x, y: d.y }].concat(e.path), 0.12);
+    if (e.kind === 'fall') { var fl = V.at(S, e.path[e.path.length - 1].x, e.path[e.path.length - 1].y); spawnParts(fl.x, fl.y, 18, { sp: 210, up: 110, g: 420, col: ['#9fd8ff', '#ffffff', '#6fb4ff'], r: 4, dur: 0.9, delay: e.path.length * 0.12 + 0.1 }); }
+  }
+  if (e.t === 'push' && e.kind === 'bump' && d) { var bp = V.unitPos(S, u); spawnParts(bp.x, bp.y - 22, 12, { sp: 170, up: 60, g: 460, col: ['#8c8f99', '#c9ccd6', '#5d606b'], shape: 'shard', r: 4, dur: 0.7 }); }
   if (e.t === 'atk' && d) {
     var a = V.tile(d.x, d.y, d.z), b = V.at(S, e.tx, e.ty), len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     cur.dx = (b.x - a.x) / len; cur.dy = (b.y - a.y) / len;
@@ -511,19 +551,31 @@ function startEvent(S, e, cur) {
     cur.from = d.hp; d.fl = 0.3; V.shake = Math.max(V.shake, e.crit ? 9 : 4);
     var p = V.unitPos(S, u);
     V.addFx({ k: 'burst', x: p.x, y: p.y - 34, col: e.crit ? '#ffd23a' : '#fff', seed: e.id, dur: 0.4 });
+    spawnParts(p.x, p.y - 36, e.crit ? 28 : 12, { sp: e.crit ? 280 : 180, g: 320, col: e.crit ? ['#ffd23a', '#fff', '#ff9a3a'] : ['#ffffff', '#ffe9a8', '#ff8a8a'], r: 5.5, dur: 0.65 });
+    V.addFx({ k: 'slash', x: p.x, y: p.y - 38, a0: Math.random() * 6, col: e.crit ? '#ffd23a' : '#ffffff', dur: 0.32 });
+    if (e.crit) V.addFx({ k: 'flash', col: '#fff6c0', a: 0.3, dur: 0.28 });
     V.addFx({ k: 'float', x: p.x, y: p.y - 80, s: (e.crit ? 'CRIT ' : '') + '-' + e.n, col: e.crit ? '#ffd23a' : '#ff6a6a', size: e.crit ? 44 : 36, dur: 1.2 });
     (e.mods || []).slice(0, 2).forEach(function (m, i) { if (m.l === 'High ground' || m.l === 'Cover' || m.l === 'Guarded' || m.l === 'Braced') V.addFx({ k: 'float', x: p.x, y: p.y - 80 + 22 + i * 22, s: m.l.toUpperCase() + ' ' + m.v, col: '#ffcf8a', size: 20, dur: 1.2 }); });
   }
   if (e.t === 'push' && e.kind === 'bump' && d) { V.shake = Math.max(V.shake, 6); }
-  if (e.t === 'heal') { var tu = R.unit(S, e.to), td = tu && V.dispOf(S, tu); if (td) { cur.from = td.hp; var tp = V.unitPos(S, tu); V.float(S, tu.x, tu.y, '+' + e.n, '#6dff9a', 36); V.addFx({ k: 'burst', x: tp.x, y: tp.y - 34, col: '#6dff9a', seed: 1, dur: 0.5 }); } }
-  if (e.t === 'ring') { V.addFx({ k: 'wave', x: e.x, y: e.y, dur: 0.9 }); V.shake = 8; V.ringSwing = 1; }
-  if (e.t === 'wall' || e.t === 'wallbreak') V.addFx({ k: 'tile', x: e.x, y: e.y, col: '#aef2ff', dur: 0.5 });
-  if (e.t === 'frost') e.tiles.forEach(function (t) { V.addFx({ k: 'tile', x: t.x, y: t.y, col: '#c8b6ff', dur: 0.9 }); });
-  if (e.t === 'buff') e.ids.forEach(function (id) { var bu = R.unit(S, id); if (bu) V.float(S, bu.x, bu.y, 'RALLIED +2', '#ff9a4a', 22); });
+  if (e.t === 'heal') { var tu = R.unit(S, e.to), td = tu && V.dispOf(S, tu); if (td) { cur.from = td.hp; var tp = V.unitPos(S, tu); V.float(S, tu.x, tu.y, '+' + e.n, '#6dff9a', 36); spawnParts(tp.x, tp.y - 30, 14, { sp: 50, up: 90, g: -30, col: ['#6dff9a', '#c9ffd9'], shape: 'plus', r: 7, dur: 1.0 }); V.addFx({ k: 'burst', x: tp.x, y: tp.y - 34, col: '#6dff9a', seed: 1, dur: 0.5 }); } }
+  if (e.t === 'ring') {
+    V.addFx({ k: 'wave', x: e.x, y: e.y, dur: 0.9 }); V.addFx({ k: 'wave', x: e.x, y: e.y, dur: 1.0, delay: 0.16 }); V.addFx({ k: 'wave', x: e.x, y: e.y, dur: 1.1, delay: 0.32 });
+    V.shake = 8; V.ringSwing = 1;
+    var rp = V.at(S, e.x, e.y); spawnParts(rp.x, rp.y - 50, 54, { sp: 300, up: 170, g: 300, col: ['#ffd86a', '#fff0b0', '#ffb733'], r: 6, dur: 1.1 });
+    V.addFx({ k: 'flash', col: '#ffe9a0', a: 0.28, dur: 0.4 });
+  }
+  if (e.t === 'wall' || e.t === 'wallbreak') { V.addFx({ k: 'tile', x: e.x, y: e.y, col: '#aef2ff', dur: 0.5 }); var wp = V.at(S, e.x, e.y); spawnParts(wp.x, wp.y - 10, 14, { sp: 140, up: 100, g: 380, col: ['#aef2ff', '#ffffff', '#6fd0ff'], shape: 'shard', r: 5, dur: 0.8 }); }
+  if (e.t === 'frost') e.tiles.forEach(function (t, i) { V.addFx({ k: 'tile', x: t.x, y: t.y, col: '#c8b6ff', dur: 0.9, delay: i * 0.05 }); var fp = V.at(S, t.x, t.y); spawnParts(fp.x, fp.y, 6, { sp: 60, up: 60, g: 40, col: ['#ffffff', '#d8ccff'], r: 3, dur: 1.1, delay: i * 0.05 }); });
+  if (e.t === 'buff') e.ids.forEach(function (id) { var bu = R.unit(S, id); if (bu) { V.float(S, bu.x, bu.y, 'RALLIED +2', '#ff9a4a', 22); var bq = V.unitPos(S, bu); spawnParts(bq.x, bq.y - 20, 10, { sp: 50, up: 90, g: -30, col: ['#ff9a3a', '#ffd23a'], r: 4, dur: 0.9 }); } });
   if (e.t === 'guard') { var gu = R.unit(S, e.id); if (gu) V.float(S, gu.x, gu.y, 'GUARDED', '#6fd0ff', 26); }
   if (e.t === 'text') V.float(S, e.x, e.y, e.s, e.c, 26);
-  if (e.t === 'summon' && d) { d.a = 0; d.s = 0.2; }
-  if (e.t === 'die' && d && d.a > 0.5) { cur.fade = true; }
+  if (e.t === 'summon' && d) { d.a = 0; d.s = 0.2; var sm = V.unitPos(S, u); spawnParts(sm.x, sm.y - 20, 22, { sp: 160, up: 40, g: 120, col: ['#c9a8ff', '#8a5be0', '#ffffff'], r: 4, dur: 0.9 }); }
+  if (e.t === 'phase') { V.addFx({ k: 'flash', col: '#d6b8ff', a: 0.4, dur: 0.6 }); S.units.forEach(function (bs) { if (bs.boss && !bs.dead) { var bb = V.unitPos(S, bs); spawnParts(bb.x, bb.y - 50, 44, { sp: 300, g: 100, col: ['#d6a8ff', '#ffffff', '#8a5be0'], r: 5, dur: 1.2 }); } }); }
+  if (e.t === 'die' && d && d.a > 0.5) {
+    cur.fade = true; var dp = V.unitPos(S, u);
+    spawnParts(dp.x, dp.y - 30, 20, u.side === 'e' ? { sp: 190, up: 70, g: 240, col: ['#9ff3ff', '#6fe6ff', '#ffffff'], shape: 'shard', r: 5, dur: 0.9 } : { sp: 150, up: 60, g: 200, col: ['#ffd86a', '#fff1cf'], r: 4, dur: 0.9 });
+  }
 }
 function tickEvent(S, e, cur, k) {
   var d = e.id && V.disp[e.id];

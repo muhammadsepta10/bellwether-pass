@@ -50,6 +50,7 @@ function runPlayerCommand(fn) {
   G.flush();
   if (S.tp && S.tp.acted && !S.over) { G.pendingEnd = true; G.wait = 0.35; }
   UI.b.armed = null; UI.b.mode = null;
+  V.ov = {}; UI.forecast = null; UI.bellLine = null;   // drop the previews while the result animates
   G.key = '';
 }
 

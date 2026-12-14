@@ -6,7 +6,7 @@
 function runShot(G, name, q) {
   Math.random = seededRandom(parseInt(q.get('seed'), 10) || 7);
   V.clock = 3.3; V.shake = 0;
-  var fn = { cover: stageCover, enemy: stageEnemyTurn, victory: stageVictory }[name];
+  var fn = { cover: stageCover, bell: stageBellRing, enemy: stageEnemyTurn, victory: stageVictory }[name];
   if (fn) { fn(G); document.title = 'shot ready: ' + name; return; }
   if (name === 'help') { stageCover(G); G.help = true; UI.draw(G.ctx, G); return; }
   // extra debug frames for development: title, map, brief
@@ -48,7 +48,19 @@ function stageCover(G) {
   drawCaptionBand(G.ctx, 'GRID · RANGES · TURN ORDER · BELLS PUSH FOES');
 }
 
-// 2. Bell Ravine on the Frostgnaw turn: AI moves, a strike in flight, combat log, ice, ledges and the chasm.
+// 3. Bell Ravine on the Frostgnaw turn: AI moves, a strike in flight, combat log, ice, ledges and the chasm.
+// 2. The signature moment: a Scout rings Bell C and the shockwave drives raiders into the chasm.
+function stageBellRing(G) {
+  stageCover(G);
+  var S = G.S, b = S.bells[2], p = V.at(S, b.x, b.y), cam = V.cam;
+  var sx = (p.x - cam.fx) * cam.z + 800, sy = (p.y - cam.fy) * cam.z + 440 - 34;
+  UI.pinCard = null; UI.onMove(G, sx, sy); UI.onClick(G, sx, sy, 0); UI.onClick(G, sx, sy, 0);   // arm, then confirm
+  runUntil(S, function () { return V.cur && V.cur.e.t === 'push' && V.cur.e.kind === 'fall' && V.cur.t > 0.1; }, 8);
+  UI.draw(G.ctx, G);
+  drawCaptionBand(G.ctx, 'RING THE BELL · SHOCKWAVE · FOES FALL');
+}
+
+// 3. Bell Ravine on the Frostgnaw turn: AI moves, a strike in flight, combat log, ice, ledges and the chasm.
 function stageEnemyTurn(G) {
   var S = R.newBattle(1, 11), wolf, i;
   S.round = 2; S.ev = [];
@@ -65,7 +77,7 @@ function stageEnemyTurn(G) {
   if (plan.move) R.doMove(S, wolf, plan.move.x, plan.move.y);
   if (plan.act && plan.act.type === 'attack') R.doAttack(S, wolf, R.unitAt(S, plan.act.tx, plan.act.ty));
   V.play(S.ev); S.ev = [];
-  runUntil(S, function () { return V.cur && V.cur.e.t === 'hit' && V.cur.t > 0.12; }, 5);
+  runUntil(S, function () { return V.cur && V.cur.e.t === 'hit' && V.cur.t > 0.2; }, 5);
   UI.update(G); UI.pinCard = null;
   UI.showBanner('FROSTGNAW TURN', 'Raiders hunt the weak and avoid the bells', '#6fe6ff', 3); UI.banner.t0 = V.clock - 0.6;
   V.cam.z = 1.25; V.cam.fx = 700; V.cam.fy = 400;

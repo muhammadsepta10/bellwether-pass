@@ -109,7 +109,8 @@
   function drawForecast(c, G) {
     var X = 512, Y = 764, W = 480, H = 150;
     panel(c, X, Y, W, H, null);
-    forecastBlock(c, G, UI.forecast, X + 16, Y + 26, W - 32);
+    var enemyTurn = G.S && R.active(G.S) && R.active(G.S).side === 'e';
+    forecastBlock(c, G, UI.forecast || (enemyTurn ? UI.enemyForecast : null), X + 16, Y + 26, W - 32);
     if (UI.bellLine) text(c, UI.bellLine.s, X + 16, Y + H - 14, 19, UI.bellLine.c, 'left', false);
   }
   function drawLog(c, G) {
@@ -430,9 +431,9 @@
   UI.drawTitle = function (c, G) {
     V.drawBackground(c); V.drawSnow(c);
     var sw = Math.sin(V.clock * 1.6) * 0.12;
-    bigBell(c, 250, 640, 1.5, sw); bigBell(c, 1350, 640, 1.5, -sw);
-    V.sprite && [['shield', 520], ['halberd', 640], ['scout', 760], ['monk', 880], ['ram', 1020]].forEach(function (a) { c.save(); c.translate(a[1], 720); c.scale(1.9, 1.9); V.sprite(c, a[0], 1); c.restore(); });
-    [['gnawer', 1160], ['brute', 1230]].forEach(function (a) { c.save(); c.translate(a[1], 740); c.scale(1.6, 1.6); V.sprite(c, a[0], 1); c.restore(); });
+    bigBell(c, 250, 700, 1.5, sw); bigBell(c, 1350, 700, 1.5, -sw);
+    V.sprite && [['shield', 470], ['halberd', 600], ['scout', 730], ['monk', 860], ['ram', 1010]].forEach(function (a) { c.save(); c.translate(a[1], 900); c.scale(2.1, 2.1); V.sprite(c, a[0], 1); c.restore(); });
+    [['gnawer', 1170], ['brute', 1260]].forEach(function (a) { c.save(); c.translate(a[1], 920); c.scale(1.7, 1.7); V.sprite(c, a[0], 1); c.restore(); });
     drawLogo(c, 800, 250, 1);
     text(c, BP.STORY.tagline, 800, 410, 34, '#e6ecf8', 'center');
     UI.hits = [];
@@ -469,11 +470,11 @@
     para(c, m.intro, 260, 300, 1080, 30, '#f4efe3', 38);
     text(c, 'OBJECTIVE', 260, 460, 24, GOLD, 'left', false); text(c, m.objective, 260, 500, 32, '#fff', 'left', false);
     text(c, 'DEFEAT', 800, 460, 24, '#ff8a96', 'left', false); text(c, 'All five Wardens fall.', 800, 500, 32, '#fff', 'left', false);
-    text(c, 'THE FROSTGNAW', 260, 570, 24, CYAN, 'left', false);
+    text(c, 'THE FROSTGNAW', 260, 548, 24, CYAN, 'left', false);
     var kinds = {}; m.enemies.forEach(function (e) { kinds[e[0]] = (kinds[e[0]] || 0) + 1; });
-    Object.keys(kinds).forEach(function (k, i) { V.portrait(c, k, 260 + i * 112, 600, 92, 'e', false); c.strokeStyle = CYAN; c.lineWidth = 3; c.strokeRect(260 + i * 112, 600, 92, 92); text(c, BP.UNITS[k].name + ' x' + kinds[k], 306 + i * 112, 712, 15, '#d8e2f5', 'center', false); });
-    para(c, G.camp.idx === 0 ? 'Tip: stand next to a bell and Ring it. Raiders within 2 tiles are pushed 1 tile away. A push into the chasm is defeat.' : G.camp.idx === 1 ? 'Tip: a bell south of a foe pushes it north. Ice carries a pushed unit on until something stops it.' : 'Tip: the Matriarch cannot be pushed, but her pack can. In phase 2 she freezes the ground: ice slides everything.', 260, 770, 1080, 24, '#ffe08a', 30);
-    button(c, 'deploy', 560, 810, 480, 62, 'DEPLOY', '↵', true, true);
+    Object.keys(kinds).forEach(function (k, i) { V.portrait(c, k, 260 + i * 112, 572, 92, 'e', false); c.strokeStyle = CYAN; c.lineWidth = 3; c.strokeRect(260 + i * 112, 572, 92, 92); text(c, BP.UNITS[k].name + ' x' + kinds[k], 306 + i * 112, 684, 15, '#d8e2f5', 'center', false); });
+    para(c, G.camp.idx === 0 ? 'Tip: stand next to a bell and Ring it. Raiders within 2 tiles are pushed 1 tile away. A push into the chasm is defeat.' : G.camp.idx === 1 ? 'Tip: a bell south of a foe pushes it north. Ice carries a pushed unit on until something stops it.' : 'Tip: the Matriarch cannot be pushed, but her pack can. In phase 2 she freezes the ground: ice slides everything.', 260, 724, 1080, 24, '#ffe08a', 30);
+    button(c, 'deploy', 560, 806, 480, 62, 'DEPLOY', '↵', true, true);
   };
   UI.drawResult = function (c, G) {
     var S = G.S, win = S.over === 'win', st = S.stats, mv = R.mvp(S), last = win && G.camp.idx >= 2;

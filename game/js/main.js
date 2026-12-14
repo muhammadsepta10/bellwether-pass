@@ -54,6 +54,13 @@
 
   V.hook = function (e) {
     if (e.t === 'log') { UI.logLines.push(e.s); if (UI.logLines.length > 60) UI.logLines.shift(); }
+    if (e.t === 'turn') UI.enemyForecast = null;
+    if (e.t === 'atk') UI.lastAtk = e.id;
+    if (e.t === 'hit' && UI.lastAtk) {
+      var a = R.unit(G.S, UI.lastAtk), t = R.unit(G.S, e.id), d = V.disp[e.id];
+      if (a && t && a.side !== t.side) UI.enemyForecast = { kind: 'hit', title: BP.UNITS[a.k].name + ' → ' + BP.UNITS[t.k].name, head: '-' + e.n + (e.crit ? ' CRIT' : ''), hp: Math.ceil(d ? d.hp : t.hp), max: t.max, after: e.hp, kill: e.hp <= 0, lines: (e.mods || []).map(function (m) { return { s: m.l + ' ' + m.v, c: '#ffcf8a' }; }).concat(e.crit ? [{ s: 'Critical hit!', c: '#ffe08a' }] : []) };
+      UI.lastAtk = 0;
+    }
     UI.bannerFor(G, e);
     BP.Audio.forEvent(e, G.S);
   };

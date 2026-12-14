@@ -47,9 +47,9 @@
     S.bells[0].cd = 1;
     S.walls.push({ x: 6, y: 3, t: 2 });
     makeActive(S, wolf);
-    G.S = S; G.screen = 'battle'; V.sync(S); UI.logLines = []; V.hook = function (e) { if (e.t === 'log') UI.logLines.push(e.s); };
+    G.S = S; G.screen = 'battle'; V.sync(S); UI.logLines = [];
     UI.logLines = ['Round 2 begins. Frostgnaw raiders advance.', 'Howler howls: raiders rally (+2 ATK).', 'Slinger hits Bellmonk for 6 [Cover -2].'];
-    UI.hover = null; UI.b.cursor = { x: wolf.x, y: wolf.y };
+    UI.hover = null; UI.b.cursor = { x: wolf.x, y: wolf.y }; UI.enemyForecast = null;
     var plan = AI.plan(S, wolf);
     if (plan.move) R.doMove(S, wolf, plan.move.x, plan.move.y);
     if (plan.act && plan.act.type === 'attack') R.doAttack(S, wolf, R.unitAt(S, plan.act.tx, plan.act.ty));

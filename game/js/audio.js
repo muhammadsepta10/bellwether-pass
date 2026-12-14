@@ -2,9 +2,10 @@
 // noise for wind, hits and pushes. M mutes. The context starts on the first click or key press.
 (function (BP) {
   'use strict';
-  var A = (BP.Audio = { muted: false, ctx: null, master: null, wind: null });
+  var A = (BP.Audio = { muted: false, ready: false, ctx: null, master: null, wind: null });
 
   function ctx() {
+    if (!A.ready) return null;   // browsers only allow audio after a click or key press
     if (!A.ctx) {
       try {
         var C = window.AudioContext || window.webkitAudioContext;
@@ -57,6 +58,7 @@
   };
   A.play = function (name) { if (A.muted || !S[name]) return; try { ctx(); S[name](); } catch (e) { /* audio is optional */ } };
   A.wake = function () {
+    A.ready = true;
     if (A.wind || !ctx()) return;
     var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
     var b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = b.getChannelData(0), last = 0;
